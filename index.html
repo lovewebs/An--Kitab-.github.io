@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Aşk Anı Kitabı — Örnek</title>
+<style>
+  :root{
+    --bg:#FBF8F5;
+    --card:#ffffff;
+    --accent:#E86A6A;
+    --muted:#666;
+    --shadow: 0 8px 30px rgba(18,24,38,0.08);
+    font-family: "Inter", "Segoe UI", Roboto, Arial, sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    background: linear-gradient(180deg,#fff 0%, #f6f3f2 100%);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+  }
+
+  .book-wrap{
+    width: 90vw;
+    max-width: 360px;
+    height: 80vh;
+    perspective:1200px;
+    position:relative;
+}
+
+/* Kapak sayfası */
+#p0 { 
+  background: linear-gradient(135deg, #FFDDE2, #FFF1F3); 
+}
+
+/* Önsöz sayfası */
+#p1 { 
+  background: linear-gradient(135deg, #FFF5BA, #FFFDE7); 
+}
+
+/* Notlar sayfaları */
+#p2 { background: linear-gradient(135deg, #C6F7E2, #E0FDF4); }
+#p3 { background: linear-gradient(135deg, #FFD6A5, #FFF0E1); }
+#p4 { background: linear-gradient(135deg, #FEC8D8, #FFF0F5); }
+#p5 { background: linear-gradient(135deg, #D0F4DE, #E9F8F2); }
+#p6 { background: linear-gradient(135deg, #FDE2FF, #F9E8FD); }
+#p7 { background: linear-gradient(135deg, #FFF1F0, #FFE6E0); }
+
+/* Son sayfa */
+#p8 { background: linear-gradient(135deg, #E0F7FA, #B2EBF2); }
+
+  .page{
+    width:100%;
+    height:100%;
+    background:var(--card);
+    border-radius:14px;
+    box-shadow:var(--shadow);
+    overflow:hidden;
+    position:absolute;
+    top:0; left:0;
+    transform-origin: left center;
+    display:flex;
+    flex-direction:column;
+    padding:28px;
+    transition: transform 700ms cubic-bezier(.2,.9,.3,1), opacity 300ms ease;
+    backface-visibility: hidden;
+  }
+
+  .page.hidden{ opacity:0; pointer-events:none; transform: translateX(40px) scale(.98); }
+  .page.show{ opacity:1; pointer-events:auto; transform: translateX(0) scale(1); }
+
+  /* flip effect when navigating forward */
+  .book-wrap.flip .page{
+    transition: transform 700ms cubic-bezier(.2,.9,.3,1), opacity 300ms ease;
+  }
+
+  header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:8px;
+  }
+
+  .title{
+    font-weight:700;
+    font-size:18px;
+    color:#222;
+  }
+
+  .theme-emoji{ font-size:22px; }
+
+  .content{
+    flex:1;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    padding:12px;
+  }
+
+  .text{
+    font-size:18px;
+    line-height:1.5;
+    color:#222;
+  }
+
+  .note{
+    color:var(--muted);
+    font-size:13px;
+    text-align:left;
+  }
+
+  .pager{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+    margin-top:16px;
+  }
+
+  .btn{
+    border:0;
+    background:transparent;
+    font-size:14px;
+    padding:8px 12px;
+    cursor:pointer;
+    border-radius:8px;
+  }
+  .btn.primary{
+    background:linear-gradient(90deg,var(--accent),#FF8E8E);
+    color:white;
+    box-shadow: 0 6px 18px rgba(232,106,106,0.18);
+  }
+
+  .dots{font-size:13px;color:var(--muted)}
+
+  /* messages style (two per page) */
+  .messages{
+  display:flex;
+  flex-direction:column;
+  justify-content:space-evenly; /* kutuları sayfaya yay */
+  height:100%; /* tam yüksekliği kapla */
+  gap:24px;
+}
+
+.msg{
+  background: linear-gradient(180deg, rgba(245,245,245,0.8), rgba(250,250,250,0.9));
+  border-radius:14px;
+  padding:28px;
+  font-size:20px;
+  line-height:1.6;
+  text-align:center;
+  box-shadow: 0 6px 16px rgba(0,0,0,0.06);
+  flex:1; /* eşit yüksekliği paylaş */
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  position:relative;
+}
+
+/* Kutuların altına ufak süs çizgisi */
+.msg::after{
+  content:"💖";
+  position:absolute;
+  bottom:12px;
+  font-size:22px;
+  opacity:.5;
+}
+
+  
+  /* photo page */
+  .photo{
+    width:100%;
+    height:280px;
+    border-radius:10px;
+    background:#eee url('atatürk.jpg') center/cover no-repeat;
+    margin-bottom:12px;
+  }
+
+  /* small helpers */
+  .small{font-size:13px;color:var(--muted)}
+  .center{display:flex;align-items:center;justify-content:center}
+  /* responsive */
+  @media (max-width:420px){
+    .book-wrap{height:78vh}
+    .text{font-size:16px}
+  }
+</style>
+</head>
+<body>
+<div class="book-wrap" id="book">
+  <!-- Cover -->
+  <section class="page show" data-index="0" id="p0">
+    <header><div class="title">Aşk Anı Kitabı</div><div class="theme-emoji">💌</div></header>
+    <div class="content">
+      <div>
+        <h1 style="margin:0;font-size:26px">Bizim Hikâyemiz</h1>
+        <p class="small" style="margin-top:10px;color:var(--muted)">Bu kitap, sevdiğine yazılan küçük ama anlamlı anılardan oluşuyor. Kapak fotoğrafı ve başlık burada yer alır.</p>
+      </div>
+    </div>
+    <div class="pager">
+      <div class="dots">Sayfa 1 / 9</div>
+      <div>
+        <button class="btn" id="startBtn">Başla ➜</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Foreword -->
+  <section class="page hidden" data-index="1" id="p1">
+    <header><div class="title">Önsöz</div><div class="theme-emoji">🌟</div></header>
+    <div class="content">
+      <div class="text">
+        Bu kitap, senin ona yazdığın en samimi sözleri saklamak için. Her sayfa bir anı, her satır bir tebessüm saklasın.
+      </div>
+    </div>
+    <div class="pager">
+      <div class="dots">Sayfa 2 / 9</div>
+      <div><button class="btn" id="next1">İleri ➜</button></div>
+    </div>
+  </section>
+
+  <!-- Content pages: 6 pages with 2 messages each (12 cümle) -->
+  <!-- Page 2 (index 2) -->
+  <section class="page hidden" data-index="2" id="p2">
+    <header><div class="title">Notlar 1</div><div class="theme-emoji">💭</div></header>
+    <div class="content">
+      <div class="messages">
+        <div class="msg">1) Seninle ilk buluştuğumuz gün içimde bir bahar açtı. 🌸</div>
+        <div class="msg">2) Gülüşün, zor günlerimi aydınlatan en güzel güneş oldu. ☀️</div>
+      </div>
+    </div>
+    <div class="pager">
+      <div class="dots">Sayfa 3 / 9</div>
+      <div><button class="btn" data-next>İleri ➜</button></div>
+    </div>
+  </section>
+
+  <!-- Page 3 (index 3) -->
+  <section class="page hidden" data-index="3" id="p3">
+    <header><div class="title">Notlar 2</div><div class="theme-emoji">🌙</div></header>
+    <div class="content">
+      <div class="messages">
+        <div class="msg">3) Seninle geçirdiğim her dakika, bir ömürlük huzur verdi bana. 💫</div>
+        <div class="msg">4) En küçük dokunuşun bile kalbimi yerinden oynatıyor. ❤️</div>
+      </div>
+    </div>
+    <div class="pager">
+      <div class="dots">Sayfa 4 / 9</div>
+      <div><button class="btn" data-next>İleri ➜</button></div>
+    </div>
+  </section>
+
+  <!-- Page 4 (index 4) -->
+  <section class="page hidden" data-index="4" id="p4">
+    <header><div class="title">Notlar 3</div><div class="theme-emoji">✨</div></header>
+    <div class="content">
+      <div class="messages">
+        <div class="msg">5) Seninle kahkahalarımız, en güzel melodilerim oldu. 🎶</div>
+        <div class="msg">6) Birlikte hayal kurduğumuz her şey daha gerçekçi geliyor. 🛤️</div>
+      </div>
+    </div>
+    <div class="pager">
+      <div class="dots">Sayfa 5 / 9</div>
+      <div><button class="btn" data-next>İleri ➜</button></div>
+    </div>
+  </section>
+
+  <!-- Page 5 (index 5) -->
+  <section class="page hidden" data-index="5" id="p5">
+    <header><div class="title">Notlar 4</div><div class="theme-emoji">🌿</div></header>
+    <div class="content">
+      <div class="messages">
+        <div class="msg">7) Zor anlarımda elini tutman en büyük desteğim oldu. 🤝</div>
+        <div class="msg">8) Seninle büyümek, öğrenmek ve her gün yeniden başlamak istiyorum. 🌱</div>
+      </div>
+    </div>
+    <div class="pager">
+      <div class="dots">Sayfa 6 / 9</div>
+      <div><button class="btn" data-next>İleri ➜</button></div>
+    </div>
+  </section>
+
+  <!-- Page 6 (index 6) -->
+  <section class="page hidden" data-index="6" id="p6">
+    <header><div class="title">Notlar 5</div><div class="theme-emoji">📖</div></header>
+    <div class="content">
+      <div class="messages">
+        <div class="msg">9) Seninle paylaştığım her sır, bana daha yakın hissettirdi seni. 🔒</div>
+        <div class="msg">10) Varlığın bana güven veriyor; seninle evet demek daha kolay. 🕊️</div>
+      </div>
+    </div>
+    <div class="pager">
+      <div class="dots">Sayfa 7 / 9</div>
+      <div><button class="btn" data-next>İleri ➜</button></div>
+    </div>
+  </section>
+
+  <!-- Page 7 (index 7) -->
+  <section class="page hidden" data-index="7" id="p7">
+    <header><div class="title">Notlar 6</div><div class="theme-emoji">🔥</div></header>
+    <div class="content">
+      <div class="messages">
+        <div class="msg">11) Her sabah senin yüzünü görmek, en büyük şükür sebebim. ☀️</div>
+        <div class="msg">12) Seninle el ele; her yol daha anlamlı geliyor. 👫</div>
+      </div>
+    </div>
+    <div class="pager">
+      <div class="dots">Sayfa 8 / 9</div>
+      <div><button class="btn" data-next>İleri ➜</button></div>
+    </div>
+  </section>
+
+  <!-- Final page -->
+  <section class="page hidden" data-index="8" id="p8">
+    <header><div class="title">Son</div><div class="theme-emoji">📷</div></header>
+    <div class="content" style="flex-direction:column;align-items:stretch;">
+      <div class="photo" id="photoPreview"></div>
+      <div style="padding:6px 0">
+        <div class="text" style="font-size:17px">Ve işte bizim fotoğrafımız — her anı seninle paylaşmak bir ayrıcalık. Teşekkürler hayatım.</div>
+        <div class="small" style="margin-top:8px">Kapanış konuşması: "Sonsuza kadar, seninle."</div>
+      </div>
+    </div>
+    <div class="pager">
+      <div class="dots">Sayfa 9 / 9</div>
+      <div><button class="btn primary" id="restart">Baştan Başla ↺</button></div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+(function(){
+  const pages = Array.from(document.querySelectorAll('.page'));
+  let idx = 0;
+  const book = document.getElementById('book');
+
+  function show(i, direction = 'forward'){
+    pages.forEach((p,pi)=>{
+      p.classList.remove('show','hidden');
+      if(pi < i){
+        // left of current (already read)
+        p.style.transform = 'translateX(-20px) scale(.98)';
+        p.style.opacity = '0';
+        p.classList.add('hidden');
+      } else if(pi === i){
+        p.style.transform = 'translateX(0) scale(1)';
+        p.style.opacity = '1';
+        p.classList.add('show');
+      } else {
+        p.style.transform = 'translateX(40px) scale(.98)';
+        p.style.opacity = '0';
+        p.classList.add('hidden');
+      }
+    });
+
+    // small flip visual
+    book.classList.remove('flip');
+    void book.offsetWidth;
+    book.classList.add('flip');
+
+    idx = i;
+  }
+
+  function next(){
+    if(idx < pages.length - 1) show(idx + 1, 'forward');
+  }
+  function prev(){
+    if(idx > 0) show(idx - 1, 'back');
+  }
+
+  // init
+  show(0);
+
+  // global click to advance (except when clicking buttons)
+  document.addEventListener('click', function(e){
+    const btn = e.target.closest('button');
+    if(btn) return; // let buttons handle
+    // if clicked inside book_wrap advance
+    const inside = e.target.closest('#book');
+    if(inside) next();
+  });
+
+  // buttons
+  document.getElementById('startBtn').addEventListener('click', next);
+  document.getElementById('next1').addEventListener('click', next);
+  document.querySelectorAll('button[data-next]').forEach(b=>b.addEventListener('click', next));
+  document.getElementById('restart').addEventListener('click', ()=> show(0));
+
+  // keyboard
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'ArrowRight' || e.key === ' ') next();
+    if(e.key === 'ArrowLeft') prev();
+  });
+
+  // photo placeholder - if image missing, show neutral bg and text
+  const photo = document.getElementById('photoPreview');
+  const imgPath = 'atatürk.jpg'; // değiştirin
+  // try to load
+  const img = new Image();
+  img.onload = ()=>{ photo.style.backgroundImage = `url('${imgPath}')`; }
+  img.onerror = ()=>{ photo.style.background = '#f0e9e8; display:flex; align-items:center; justify-content:center'; photo.innerHTML = '<div class="center small">Fotoğrafınızı "images/photo.jpg" olarak yükleyin</div>'; }
+
+})();
+</script>
+
+</body>
+</html>
